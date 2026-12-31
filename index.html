@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Motel Tarumã — Suítes & Experiências · Viamão, RS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: #0d0d11;
+      --surface-elevated: #14141a;
+      --text: #f3f1ec;
+      --muted: #9a968e;
+      --accent: #c9a96e;
+      --accent-soft: rgba(201, 169, 110, 0.14);
+      --glow: rgba(201, 169, 110, 0.18);
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    body[data-mood="amber"] {
+      --accent: #d98245;
+      --accent-soft: rgba(217, 130, 69, 0.16);
+      --glow: rgba(217, 130, 69, 0.24);
+    }
+    body[data-mood="dark"] {
+      --accent: #b8b3aa;
+      --accent-soft: rgba(184, 179, 170, 0.12);
+      --glow: rgba(255, 255, 255, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.035;
+      background-image: radial-gradient(#fff 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #050507;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #preloader.hidden { opacity: 0; visibility: hidden; }
+    .loader-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      letter-spacing: 0.45em;
+      text-indent: 0.45em;
+      color: var(--accent);
+      opacity: 0;
+      animation: fadeUp 1s ease forwards;
+    }
+    .loader-line {
+      width: 0;
+      height: 1px;
+      background: var(--accent);
+      animation: expandLine 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.2s;
+    }
+    @keyframes expandLine { to { width: 160px; } }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px clamp(20px, 5vw, 60px);
+      background: linear-gradient(to bottom, rgba(5,5,7,0.9), rgba(5,5,7,0));
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+    .brand {
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+    .brand strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.3em;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .brand span {
+      font-size: 0.6rem;
+      letter-spacing: 0.28em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+    nav { display: flex; gap: 28px; align-items: center; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    nav a:hover { color: var(--text); }
+    .nav-reserve-btn {
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #050507;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .nav-reserve-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .avail-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .avail-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #0a0a0e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px clamp(20px, 6vw, 80px) 80px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('./images/suite-1.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.42) contrast(1.1);
+      transform: scale(1.05);
+      animation: kenBurns 18s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1.04) translateY(0); }
+      to { transform: scale(1.13) translateY(-1.5%); }
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 22% 48%, var(--glow), transparent 55%),
+                  linear-gradient(to top, #050507 0%, rgba(5,5,7,0.38) 50%, rgba(5,5,7,0.78) 100%);
+      z-index: 1;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+    }
+    .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+      display: inline-block;
+    }
+    .promo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(201,169,110,0.4);
+      color: var(--text);
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+    }
+    .promo-pill strong { color: var(--accent); }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 7.5vw, 5.8rem);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+    }
+    .hero p.lead {
+      color: rgba(243,241,236,0.82);
+      max-width: 540px;
+      font-size: 1rem;
+      font-weight: 300;
+      margin-bottom: 30px;
+    }
+    .cta-group { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 30px;
+      font-size: 0.74rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      transition: all 0.35s ease;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #050507;
+      font-weight: 600;
+    }
+    .btn-primary:hover { filter: brightness(1.12); transform: translateY(-2px); }
+    .btn-ghost {
+      background: rgba(5,5,7,0.42);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.28);
+      backdrop-filter: blur(6px);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .stat-item {
+      padding: 28px 24px;
+      border-right: 1px solid var(--border);
+      text-align: center;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item strong {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.1rem;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+    .stat-item span {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    section {
+      padding: clamp(70px, 10vw, 120px) clamp(20px, 6vw, 80px);
+      position: relative;
+    }
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 60px;
+    }
+    h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 400;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+    .section-head p { color: var(--muted); font-weight: 300; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .suite-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: clamp(28px, 5vw, 70px);
+      align-items: center;
+      margin-bottom: clamp(60px, 8vw, 110px);
+    }
+    .suite-row.reverse { grid-template-columns: 1fr 1.25fr; }
+    .suite-row.reverse .suite-media { order: 2; }
+    .suite-media {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16 / 11;
+      padding: 8px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(201,169,110,0.42), rgba(255,255,255,0.04) 45%, rgba(201,169,110,0.22));
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7), 0 0 36px rgba(201, 169, 110, 0.10);
+    }
+    .suite-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 15px;
+      display: block;
+      filter: brightness(0.90) contrast(1.06);
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .suite-row:hover .suite-media img { transform: scale(1.04); }
+    .suite-badge {
+      position: absolute;
+      top: 22px; left: 22px;
+      z-index: 2;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(5,5,7,0.82);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      backdrop-filter: blur(8px);
+    }
+    .suite-info h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 3.6vw, 2.9rem);
+      font-weight: 400;
+      margin-bottom: 10px;
+    }
+    .suite-price {
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: block;
+    }
+    .suite-info p { color: var(--muted); margin-bottom: 22px; font-weight: 300; }
+    .amenities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .amenities span {
+      font-size: 0.72rem;
+      color: rgba(243,241,236,0.85);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.025);
+    }
+
+    .rates-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: clamp(28px, 5vw, 56px);
+      max-width: 1040px;
+    }
+    .toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      margin-bottom: 34px;
+      padding: 4px;
+      background: var(--bg);
+      flex-wrap: wrap;
+    }
+    .toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 22px;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .toggle button.active {
+      background: var(--accent);
+      color: #050507;
+      font-weight: 600;
+    }
+    .rate-line {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      gap: 12px;
+    }
+    .rate-line.head {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-top: 0;
+    }
+    .rate-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+    }
+    .rate-sub {
+      display: block;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .rate-val { font-size: 1.05rem; color: var(--accent); font-weight: 500; }
+    .rate-note {
+      margin-top: 24px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .rate-note strong { color: var(--accent); font-weight: 500; }
+
+    .exp-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 0;
+    }
+
+    .loc-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .loc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 36px;
+    }
+    .loc-card p { color: var(--muted); margin-bottom: 18px; }
+    .loc-card strong { color: var(--text); font-weight: 500; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5,5,7,0.84);
+      backdrop-filter: blur(10px);
+      z-index: 120;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+    }
+    .modal.open { opacity: 1; visibility: visible; }
+    .drawer {
+      width: min(540px, 100%);
+      height: 100%;
+      background: var(--surface-elevated);
+      border-left: 1px solid var(--border);
+      padding: 32px 26px 60px;
+      overflow-y: auto;
+      transform: translateX(40px);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal.open .drawer { transform: translateX(0); }
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 22px;
+    }
+    .drawer-main-img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      margin-bottom: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(201,169,110,0.4);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+    }
+    .thumb-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .thumb-row img {
+      width: 100%;
+      height: 58px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      opacity: 0.55;
+      border: 1px solid transparent;
+      transition: all 0.25s;
+    }
+    .thumb-row img.active, .thumb-row img:hover {
+      opacity: 1;
+      border-color: var(--accent);
+    }
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+    .menu-item span:last-child { color: var(--accent); white-space: nowrap; }
+
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 80;
+      padding: 12px 16px;
+      gap: 10px;
+      background: rgba(5,5,7,0.9);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+    }
+    .mobile-bar a { flex: 1; padding: 13px 10px; text-align: center; }
+
+    footer {
+      padding: 40px clamp(20px, 6vw, 80px) 100px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 860px) {
+      nav a { display: none; }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .suite-row, .suite-row.reverse, .exp-box, .loc-grid {
+        grid-template-columns: 1fr;
+      }
+      .suite-row.reverse .suite-media { order: 0; }
+      .rate-line { grid-template-columns: 1.3fr 1fr 1fr; font-size: 0.85rem; }
+      .rate-line > div:nth-child(4) { display: none; }
+      .mobile-bar { display: flex; }
+    }
+  </style>
+</head>
+<body data-mood="gold">
+  <div class="grain"></div>
+
+  <div id="preloader">
+    <div class="loader-brand">TARUMÃ</div>
+    <div class="loader-line"></div>
+  </div>
+
+  <header>
+    <a href="#" class="brand">
+      <strong>TARUMÃ</strong>
+      <span>Suítes &amp; Experiências</span>
+    </a>
+    <nav>
+      <a href="#suites">Suítes</a>
+      <a href="#valores">Valores</a>
+      <a href="#copa">Copa 24h</a>
+      <a href="#localizacao">Localização</a>
+      <button class="nav-reserve-btn" onclick="openReserve('master')">Reservar Agora</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <span class="eyebrow">Rodovia RS-118, nº 2450 · Ao lado do Autódromo · Viamão, RS</span>
+      <h1>A arte da privacidade.</h1>
+      <div class="promo-pill">
+        <span>✨</span>
+        <span><strong>Cortesia no Período:</strong> Pague 2 horas e fique 3 horas</span>
+      </div>
+      <p class="lead">
+        Desde 2008 oferecendo 24 acomodações em estilo rústico sofisticado, iluminação temática a laser, cama erótica, cozinha 24h, linha Sex Shop e segurança monitorada.
+      </p>
+      <div class="cta-group">
+        <a href="#suites" class="btn btn-primary">Explorar Suítes</a>
+        <button type="button" onclick="openCouponModal()" class="btn btn-ghost" style="border-color: rgba(201,169,110,0.65); color: var(--accent);">🎁 Gerar Cupom R$ 20 OFF</button>
+        <a href="https://waze.com/ul?ll=-30.067032,-51.017054&navigate=yes" target="_blank" rel="noopener" class="btn btn-ghost">Traçar Rota (Waze)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa de Estrutura Real -->
+  <div class="stats-strip reveal">
+    <div class="stat-item">
+      <strong>1.700m²</strong>
+      <span>Área Total Privativa</span>
+    </div>
+    <div class="stat-item">
+      <strong>24</strong>
+      <span>Acomodações Exclusivas</span>
+    </div>
+    <div class="stat-item">
+      <strong>3h por 2h</strong>
+      <span>Hora Extra Cortesia</span>
+    </div>
+    <div class="stat-item">
+      <strong>24h</strong>
+      <span>Segurança &amp; Copa</span>
+    </div>
+  </div>
+
+  <!-- Vitrine Assimétrica das Suítes (Fotos Reais) -->
+  <section id="suites">
+    <div class="section-head reveal">
+      <span class="eyebrow">Coleção Real de Suítes</span>
+      <h2>Ambientes desenhados para desconectar do tempo.</h2>
+      <p>Piso em porcelanato, Wi-Fi em todos os apartamentos, estacionamento ampliado por suíte e café da manhã cortesia no pernoite.</p>
+    </div>
+
+    <!-- Suíte Máster -->
+    <div class="suite-row reveal">
+      <div class="suite-media">
+        <span class="suite-badge">3 Unidades · Hidro &amp; Céu de Estrelas</span>
+        <img src="./images/master-1.jpg" loading="lazy" alt="Suíte Máster Motel Tarumã" />
+      </div>
+      <div class="suite-info">
+        <div class="avail-pill"><span class="avail-dot"></span><span id="avail-master">2 disponíveis agora</span></div>
+        <span class="suite-price">Período R$ 175 · Pernoite a partir de R$ 240</span>
+        <h3>Suíte Máster</h3>
+        <p>Nossa experiência mais completa: hidromassagem com cromoterapia e cascata, céu de estrelas em fibra ótica, cama redonda, aquecimento com caldeira, espelhos no teto e parede e luz temática a laser.</p>
+        <div class="amenities">
+          <span>Hidro c/ Cromoterapia &amp; Cascata</span>
+          <span>Céu de Estrelas (Fibra Ótica)</span>
+          <span>Cama Redonda</span>
+          <span>Luz Laser</span>
+          <span>Garagem Privativa</span>
+          <span>Espelhos no Teto</span>
+        </div>
+        <div class="cta-group">
+          <button class="btn btn-primary" onclick="openReserve('master')">Reservar Suíte →</button>
+          <a id="wa-master" href="#" target="_blank" rel="noopener" class="btn btn-ghost">💬 WhatsApp</a>
+          <button class="btn btn-ghost" onclick="openSuite('master')">Fotos (4)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suíte -->
+    <div class="suite-row reverse reveal">
+      <div class="suite-media">
+        <span class="suite-badge">4 Unidades · Madeira de Demolição</span>
+        <img src="./images/suite-1.jpg" loading="lazy" alt="Suíte Motel Tarumã" />
+      </div>
+      <div class="suite-info">
+        <div class="avail-pill"><span class="avail-dot"></span><span id="avail-suite">3 disponíveis agora</span></div>
+        <span class="suite-price">Período R$ 145 · Pernoite a partir de R$ 170</span>
+        <h3>Suíte</h3>
+        <p>Acabamento acolhedor em madeira de demolição e teto rebaixado com gesso, secador de cabelo, DVD, CD player MP3, espelhos no teto e parede, piso em porcelanato e garagem privativa.</p>
+        <div class="amenities">
+          <span>Madeira de Demolição</span>
+          <span>Teto em Gesso</span>
+          <span>Secador de Cabelo</span>
+          <span>DVD &amp; MP3</span>
+          <span>Garagem Privativa</span>
+        </div>
+        <div class="cta-group">
+          <button class="btn btn-primary" onclick="openReserve('suite')">Reservar Suíte →</button>
+          <a id="wa-suite" href="#" target="_blank" rel="noopener" class="btn btn-ghost">💬 WhatsApp</a>
+          <button class="btn btn-ghost" onclick="openSuite('suite')">Fotos (4)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Apartamento Luxo -->
+    <div class="suite-row reveal">
+      <div class="suite-media">
+        <span class="suite-badge">17 Unidades · Cama Erótica</span>
+        <img src="./images/apto-1.jpg" loading="lazy" alt="Apartamento Luxo Motel Tarumã" />
+      </div>
+      <div class="suite-info">
+        <div class="avail-pill"><span class="avail-dot"></span><span id="avail-luxo">11 disponíveis agora</span></div>
+        <span class="suite-price">Período R$ 110 · Pernoite a partir de R$ 140</span>
+        <h3>Apartamento Luxo</h3>
+        <p>Atmosfera intimista com cama erótica, iluminação especial, espelhos no teto e parede, CD player MP3, TV 21'' tela plana, 2 canais eróticos e opção adaptada para cadeirantes.</p>
+        <div class="amenities">
+          <span>Cama Erótica</span>
+          <span>Espelhos Teto/Parede</span>
+          <span>Iluminação Especial</span>
+          <span>Opção p/ Cadeirantes</span>
+          <span>Wi-Fi</span>
+        </div>
+        <div class="cta-group">
+          <button class="btn btn-primary" onclick="openReserve('luxo')">Reservar Apto →</button>
+          <a id="wa-luxo" href="#" target="_blank" rel="noopener" class="btn btn-ghost">💬 WhatsApp</a>
+          <button class="btn btn-ghost" onclick="openSuite('luxo')">Fotos (4)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabela de Valores Reais -->
+  <section id="valores">
+    <div class="section-head reveal">
+      <span class="eyebrow">Tarifário Oficial</span>
+      <h2>Períodos &amp; Pernoites</h2>
+      <p>No período, pague 2 horas e ganhe a 3ª hora de cortesia. No pernoite, o café da manhã é cortesia.</p>
+    </div>
+
+    <div class="rates-wrap reveal">
+      <div class="toggle">
+        <button class="active" data-period="week" onclick="setRates('week')">Domingo a Quinta (* Normal)</button>
+        <button data-period="weekend" onclick="setRates('weekend')">Sexta e Sábado (** Especial)</button>
+      </div>
+
+      <div class="rate-line head">
+        <div>Categoria</div>
+        <div>Período (3h por 2h)</div>
+        <div>Pernoite (Café Cortesia)</div>
+        <div>Excedentes (30m / 1h)</div>
+      </div>
+      <div class="rate-line">
+        <div class="rate-name">Apartamento Luxo<span class="rate-sub">17 unidades</span></div>
+        <div class="rate-val" id="p-luxo">R$ 110,00</div>
+        <div class="rate-val" id="n-luxo">R$ 140,00</div>
+        <div class="rate-val" style="font-size:0.86rem; color:var(--muted);">R$ 12 / R$ 20</div>
+      </div>
+      <div class="rate-line">
+        <div class="rate-name">Suíte<span class="rate-sub">4 unidades</span></div>
+        <div class="rate-val" id="p-suite">R$ 145,00</div>
+        <div class="rate-val" id="n-suite">R$ 170,00</div>
+        <div class="rate-val" style="font-size:0.86rem; color:var(--muted);">R$ 15 / R$ 30</div>
+      </div>
+      <div class="rate-line">
+        <div class="rate-name">Suíte Máster<span class="rate-sub">3 unidades · Laser</span></div>
+        <div class="rate-val" id="p-master">R$ 175,00</div>
+        <div class="rate-val" id="n-master">R$ 240,00</div>
+        <div class="rate-val" style="font-size:0.86rem; color:var(--muted);">R$ 15 / R$ 30</div>
+      </div>
+
+      <p class="rate-note">
+        <strong>Cortesia no Período:</strong> Ganhe 1 hora de cortesia — pague 2hs e fique 3hs!<br/>
+        <strong>Pernoite (a partir das 20:00h · 12 horas):</strong> Café da manhã cortesia servido todos os dias até as 12h (* Domingo à Quinta-feira · ** Sexta e Sábado).
+      </p>
+    </div>
+  </section>
+
+  <!-- Vitrine de Experiências / Decoração Romântica (Upsell) -->
+  <section id="experiencias">
+    <div class="section-head reveal">
+      <span class="eyebrow">Experiências Sob Encomenda · Alta Margem</span>
+      <h2>Decoração Romântica &amp; Datas Especiais.</h2>
+      <p>Surpreenda quem você ama ao abrir a porta da suíte. Tudo preparado antes da sua chegada.</p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;" class="reveal">
+      <div class="loc-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">
+        <div>
+          <span class="eyebrow" style="margin-bottom:8px;">+ R$ 139,00</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; font-weight:400; margin-bottom:10px;">Noite Romântica</h3>
+          <p style="font-size:0.88rem; margin-bottom:0;">Pétalas de rosas na cama e na hidro, velas de LED seguras e espumante Brut gelado esperando na suíte.</p>
+        </div>
+        <button class="btn btn-ghost" onclick="openExperienceOrder('Noite Romântica (Pétalas + Velas LED + Espumante)', 139)">Encomendar para Hoje →</button>
+      </div>
+
+      <div class="loc-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:18px; border-color: rgba(201,169,110,0.4);">
+        <div>
+          <span class="eyebrow" style="margin-bottom:8px;">+ R$ 169,00</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; font-weight:400; margin-bottom:10px;">Pacote Aniversário / Surpresa</h3>
+          <p style="font-size:0.88rem; margin-bottom:0;">Balões metalizados, tábua de frios para dois, espumante gelado e iluminação personalizada na chegada.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openExperienceOrder('Pacote Aniversário / Surpresa', 169)">Encomendar para Hoje →</button>
+      </div>
+
+      <div class="loc-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:18px;">
+        <div>
+          <span class="eyebrow" style="margin-bottom:8px;">+ R$ 89,00</span>
+          <h3 style="font-family:'Cormorant Garamond',serif; font-size:1.75rem; font-weight:400; margin-bottom:10px;">Kit Sedução Discreto</h3>
+          <p style="font-size:0.88rem; margin-bottom:0;">Seleção especial da nossa linha Sex Shop embalada com discrição total direto na sua suíte.</p>
+        </div>
+        <button class="btn btn-ghost" onclick="openExperienceOrder('Kit Sedução Discreto (Sex Shop)', 89)">Encomendar para Hoje →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experiência / Cardápio QR Code + Sex Shop -->
+  <section id="copa">
+    <div class="exp-box reveal">
+      <div>
+        <span class="eyebrow">Cozinha 24h &amp; Sex Shop</span>
+        <h2>Gastronomia, café da manhã e linha Sex Shop na suíte.</h2>
+      </div>
+      <div>
+        <p style="color: var(--muted); margin-bottom: 24px;">
+          Cardápio digital pronto para o hóspede consultar pelo celular via QR Code dentro da suíte — incluindo café da manhã completo e catálogo discreto de Sex Shop.
+        </p>
+        <button class="btn btn-primary" onclick="openMenu()">Abrir Cardápio Digital</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Localização + Modo Discreto -->
+  <section id="localizacao">
+    <div class="loc-grid reveal">
+      <div>
+        <span class="eyebrow">Acesso Discreto · Viamão, RS</span>
+        <h2>Fácil chegada pela RS-118, ao lado do Autódromo.</h2>
+        <p style="color: var(--muted); margin-top: 12px;">
+          Fachada com jardim e duas palmeiras imperiais centenárias. Acesso rápido pela Free Way, Caminho do Meio e Av. Bento Gonçalves.
+        </p>
+        <div class="amenities" style="margin-top:20px; margin-bottom:0;">
+          <span>🔒 Portão Automático Privativo</span>
+          <span>🚗 Garagem Fechada</span>
+          <span>✓ Entrada Direta Sem Recepção Presencial</span>
+          <span>🛡️ Segurança 24h</span>
+        </div>
+      </div>
+      <div class="loc-card">
+        <p><strong>Endereço:</strong><br />Rodovia RS-118, nº 2450 — Tarumã, Viamão - RS (CEP 94425-500)</p>
+        <p><strong>Telefone / WhatsApp 24h:</strong><br />(51) 3446-0077 · (51) 98189-1345</p>
+        <div class="cta-group" style="margin-top: 24px;">
+          <a href="https://maps.google.com/maps?daddr=-30.067032,-51.017054" target="_blank" rel="noopener" class="btn btn-primary">Google Maps</a>
+          <a href="https://waze.com/ul?ll=-30.067032,-51.017054&navigate=yes" target="_blank" rel="noopener" class="btn btn-ghost">Waze</a>
+          <button type="button" onclick="toggleDiscreetMode()" id="discreetBtn" class="btn btn-ghost">👁️ Modo Discreto</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guia Local / SEO -->
+  <section id="guia-local" style="padding-top: 20px;">
+    <div class="rates-wrap reveal" style="max-width: 100%; padding: clamp(24px, 4vw, 44px);">
+      <span class="eyebrow">Guia Local · Viamão e Região Metropolitana</span>
+      <h2 style="font-size: clamp(1.7rem, 3.6vw, 2.5rem); margin-bottom: 16px;">Por que escolher o Motel Tarumã na RS-118?</h2>
+      <p style="color: var(--muted); font-size: 0.92rem; line-height: 1.75;">
+        Referência desde 2008 para quem procura <strong>motel em Viamão</strong> ou <strong>suíte com hidromassagem na RS-118</strong>, o Motel Tarumã fica ao lado do Autódromo Internacional de Tarumã, a poucos minutos da Free Way, Caminho do Meio e Av. Bento Gonçalves (Porto Alegre). São 1.700m² com 24 acomodações em estilo rústico, opção de <strong>pernoite com café da manhã cortesia</strong> e promoção de <strong>3 horas pelo valor de 2 horas</strong> no período.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Motel Tarumã · RS-118, nº 2450 · Viamão - RS</span>
+    <span>Segurança monitorada 24h · (51) 3446-0077</span>
+  </footer>
+
+  <div class="mobile-bar">
+    <a href="https://waze.com/ul?ll=-30.067032,-51.017054&navigate=yes" target="_blank" rel="noopener" class="btn btn-ghost">Rota Waze</a>
+    <button onclick="openReserve('master')" class="btn btn-primary" style="flex:1.25;">Reservar Agora</button>
+  </div>
+
+  <div class="modal" id="modal" onclick="if(event.target === this) closeModal()">
+    <div class="drawer" id="drawerContent"></div>
+  </div>
+
+  <script>
+    let OFFICIAL_WA = "5551981891345";
+
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('preloader').classList.add('hidden'), 450);
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    function syncWhatsAppLinks() {
+      const map = {
+        "wa-master": "Suíte Máster",
+        "wa-suite": "Suíte",
+        "wa-luxo": "Apartamento Luxo",
+      };
+      Object.entries(map).forEach(([id, label]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const txt = `Olá! Vi o site do Motel Tarumã e gostaria de consultar disponibilidade agora para a ${label}.`;
+        el.href = `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(txt)}`;
+      });
+    }
+
+    async function loadLiveState() {
+      try {
+        const res = await fetch("/api/state");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.whatsapp_number) OFFICIAL_WA = data.whatsapp_number;
+        syncWhatsAppLinks();
+        (data.suites || []).forEach(s => {
+          const el = document.getElementById(`avail-${s.suite_key}`);
+          if (el) {
+            const label = s.status_label || "Disponível Agora";
+            el.textContent = label === "Em Higienização (~15 min)"
+              ? "Em Higienização (~15 min)"
+              : `${label} · ${s.available_units} livre(s)`;
+          }
+        });
+      } catch (_) {
+        syncWhatsAppLinks();
+      }
+    }
+    loadLiveState();
+    setInterval(loadLiveState, 12000);
+
+    function setRates(type) {
+      document.querySelectorAll('.toggle button').forEach(b => b.classList.remove('active'));
+      document.querySelector(`.toggle button[data-period="${type}"]`).classList.add('active');
+      if (type === 'week') {
+        document.getElementById('n-luxo').textContent = 'R$ 140,00';
+        document.getElementById('n-suite').textContent = 'R$ 170,00';
+        document.getElementById('n-master').textContent = 'R$ 240,00';
+      } else {
+        document.getElementById('n-luxo').textContent = 'R$ 160,00';
+        document.getElementById('n-suite').textContent = 'R$ 180,00';
+        document.getElementById('n-master').textContent = 'R$ 280,00';
+      }
+    }
+
+    const suites = {
+      master: {
+        title: 'Suíte Máster',
+        imgs: ['./images/master-1.jpg', './images/master-2.jpg', './images/master-3.jpg', './images/master-4.jpg'],
+        desc: '3 unidades exclusivas com hidro com cromoterapia e cascata, céu de estrelas em fibra ótica, cama redonda, luz temática a laser, aquecimento com caldeira, espelhos no teto e parede, CD player MP3/pendrive, TV 21" e 2 canais eróticos.',
+        extra: 'Período: R$ 175,00 (3h por 2h) · +30 min: R$ 15 · +1h: R$ 30 · Pernoite (20h–12h c/ café): R$ 240 (Dom–Qui) / R$ 280 (Sex–Sáb).'
+      },
+      suite: {
+        title: 'Suíte',
+        imgs: ['./images/suite-1.jpg', './images/suite-2.jpg', './images/suite-3.jpg', './images/suite-4.jpg'],
+        desc: '4 suítes com acabamento em madeira de demolição, teto rebaixado com gesso, secador de cabelo, DVD, CD player MP3, espelhos no teto e parede, TV 21", 2 canais eróticos, ar-condicionado, frigobar, Wi-Fi e garagem privativa.',
+        extra: 'Período: R$ 145,00 (3h por 2h) · +30 min: R$ 15 · +1h: R$ 30 · Pernoite (20h–12h c/ café): R$ 170 (Dom–Qui) / R$ 180 (Sex–Sáb).'
+      },
+      luxo: {
+        title: 'Apartamento Luxo',
+        imgs: ['./images/apto-1.jpg', './images/apto-2.jpg', './images/apto-3.jpg', './images/apto-4.jpg'],
+        desc: '17 apartamentos com cama erótica, iluminação especial, espelhos no teto e parede, CD player MP3, TV 21" tela plana, 2 canais eróticos, ar-condicionado, frigobar, Wi-Fi e opção adaptada para cadeirantes.',
+        extra: 'Período: R$ 110,00 (3h por 2h) · +30 min: R$ 12 · +1h: R$ 20 · Pernoite (20h–12h c/ café): R$ 140 (Dom–Qui) / R$ 160 (Sex–Sáb).'
+      }
+    };
+
+    function swapDrawerImg(src, el) {
+      document.getElementById('drawerMainImg').src = src;
+      document.querySelectorAll('.thumb-row img').forEach(img => img.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function openSuite(key) {
+      const s = suites[key];
+      const thumbs = s.imgs.map((src, i) =>
+        `<img src="${src}" class="${i === 0 ? 'active' : ''}" onclick="swapDrawerImg('${src}', this)" alt="${s.title} foto ${i+1}" />`
+      ).join('');
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <img id="drawerMainImg" class="drawer-main-img" src="${s.imgs[0]}" alt="${s.title}" />
+        <div class="thumb-row">${thumbs}</div>
+        <span class="eyebrow">Fotos Reais da Acomodação</span>
+        <h2 style="margin-bottom:14px;">${s.title}</h2>
+        <p style="color:var(--muted); margin-bottom:20px;">${s.desc}</p>
+        <p style="color:var(--accent); font-size:0.86rem; line-height:1.6; margin-bottom:28px;">${s.extra}</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" style="flex:1;" onclick="openReserve('${key}')">Reservar Esta Suíte →</button>
+          <a href="https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(`Olá! Gostaria de consultar a ${s.title} no Motel Tarumã.`)}" target="_blank" rel="noopener" class="btn btn-ghost">💬 WhatsApp</a>
+        </div>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openReserve(defaultSuite = 'master') {
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <span class="eyebrow">Chegada Discreta · Sem Cartão Online</span>
+        <h2 style="margin-bottom:10px;">Reserva Rápida</h2>
+        <p style="color:var(--muted); font-size:0.86rem; margin-bottom:22px;">Garanta sua suíte antes de sair. A recepção recebe o aviso em tempo real.</p>
+        <form id="reserveForm" onsubmit="submitReserve(event)">
+          <label class="field-label">Suíte desejada</label>
+          <select id="resSuite" class="field-input">
+            <option value="master" ${defaultSuite === 'master' ? 'selected' : ''}>Suíte Máster (R$ 175 período / R$ 240+ pernoite)</option>
+            <option value="suite" ${defaultSuite === 'suite' ? 'selected' : ''}>Suíte (R$ 145 período / R$ 170+ pernoite)</option>
+            <option value="luxo" ${defaultSuite === 'luxo' ? 'selected' : ''}>Apartamento Luxo (R$ 110 período / R$ 140+ pernoite)</option>
+          </select>
+
+          <label class="field-label">Modalidade</label>
+          <select id="resModality" class="field-input">
+            <option value="Período (3h por 2h)">Período (3h pelo preço de 2h)</option>
+            <option value="Pernoite (20h às 12h c/ Café)">Pernoite (a partir das 20h c/ Café Cortesia)</option>
+          </select>
+
+          <label class="field-label">Previsão de chegada</label>
+          <select id="resTime" class="field-input">
+            <option value="Em até 20 minutos">Chego em até 20 minutos</option>
+            <option value="Em até 40 minutos">Chego em até 40 minutos</option>
+            <option value="Hoje às 21:00">Hoje às 21:00</option>
+            <option value="Hoje às 22:00">Hoje às 22:00</option>
+            <option value="Hoje às 23:00">Hoje às 23:00</option>
+          </select>
+
+          <label class="field-label">Seu primeiro nome ou iniciais (discrição total)</label>
+          <input id="resGuest" type="text" required placeholder="Ex: M.S. ou placa do carro" class="field-input" />
+
+          <label class="field-label">WhatsApp para confirmação</label>
+          <input id="resPhone" type="tel" required placeholder="(51) 99999-9999" class="field-input" />
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Confirmar Reserva Discreta →</button>
+        </form>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    async function submitReserve(e) {
+      e.preventDefault();
+      const payload = {
+        suite_key: document.getElementById('resSuite').value,
+        modality: document.getElementById('resModality').value,
+        arrival_time: document.getElementById('resTime').value,
+        guest_ref: document.getElementById('resGuest').value,
+        guest_phone: document.getElementById('resPhone').value,
+      };
+      const res = await fetch('/api/reserve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      const waMsg = `Olá! Acabei de registrar a reserva ${data.code} no site (${data.suite_name} · ${payload.modality} · Chegada: ${payload.arrival_time} · Ref: ${payload.guest_ref}).`;
+      const waUrl = `https://wa.me/${data.whatsapp_number || OFFICIAL_WA}?text=${encodeURIComponent(waMsg)}`;
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <span class="eyebrow">Reserva Enviada para a Recepção</span>
+        <h2 style="margin-bottom:10px;">Código ${data.code}</h2>
+        <p style="color:var(--muted); margin-bottom:20px;">
+          Sua solicitação para <strong>${data.suite_name}</strong> (${payload.arrival_time}) já apareceu no painel da recepção.
+        </p>
+        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%; margin-bottom:12px;">💬 Enviar também no WhatsApp →</a>
+        <button class="btn btn-ghost" style="width:100%;" onclick="closeModal()">Voltar ao Site</button>
+      `;
+    }
+
+    const menuItems = [
+      { id: 'cafe2', name: 'Café da Manhã p/ 2 pessoas', price: 35 },
+      { id: 'cafe1', name: '1/2 Café da Manhã (1 pessoa)', price: 18 },
+      { id: 'espumante', name: 'Espumante Brut (750ml)', price: 89 },
+      { id: 'tabua', name: 'Tábua de Frios para Dois', price: 64 },
+      { id: 'sexkit', name: 'Kit Sex Shop Discreto na Suíte', price: 59 },
+    ];
+    let cart = {};
+
+    function addMenu(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      renderMenuCart();
+    }
+
+    function renderMenuCart() {
+      const entries = Object.entries(cart).filter(([, q]) => q > 0);
+      let total = 0;
+      const summary = entries.map(([id, q]) => {
+        const it = menuItems.find(m => m.id === id);
+        total += it.price * q;
+        return `${q}x ${it.name}`;
+      }).join(', ');
+      const el = document.getElementById('menuCartBox');
+      if (!el) return;
+      el.innerHTML = entries.length
+        ? `<p style="font-size:0.84rem;color:var(--text);margin-bottom:10px;"><strong>Selecionado:</strong> ${summary}</p><p style="color:var(--accent);font-weight:600;margin-bottom:12px;">Total: R$ ${total.toFixed(2).replace('.', ',')}</p>`
+        : `<p style="font-size:0.8rem;color:var(--muted);">Toque em "+ Pedir" para testar o envio direto para a Copa 24h.</p>`;
+    }
+
+    function openMenu() {
+      cart = {};
+      const rows = menuItems.map(it => `
+        <div class="menu-item">
+          <div>
+            <span>${it.name}</span>
+            <span style="display:block;font-size:0.78rem;color:var(--accent);">R$ ${it.price},00</span>
+          </div>
+          <button type="button" onclick="addMenu('${it.id}')" style="background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);padding:6px 12px;font-size:0.72rem;cursor:pointer;">+ Pedir</button>
+        </div>
+      `).join('');
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <span class="eyebrow">Copa 24h &amp; Sex Shop · QR Code na Suíte</span>
+        <h2 style="margin-bottom:10px;">Cardápio Digital</h2>
+        <p style="color:var(--muted); font-size:0.86rem; margin-bottom:20px;">O hóspede escolhe no celular e o pedido cai ao vivo no painel da recepção/cozinha.</p>
+        ${rows}
+        <div id="menuCartBox" style="margin-top:18px;padding:14px;background:#0a0a0e;border:1px solid var(--border);"></div>
+        <div style="margin-top:14px;">
+          <label class="field-label">Número da sua Suíte</label>
+          <input id="orderSuiteNum" type="text" placeholder="Ex: Suíte 04" class="field-input" />
+          <button type="button" onclick="submitCopaOrder()" class="btn btn-primary" style="width:100%;">Enviar Pedido para Copa 24h →</button>
+        </div>
+      `;
+      renderMenuCart();
+      document.getElementById('modal').classList.add('open');
+    }
+
+    async function submitCopaOrder() {
+      const entries = Object.entries(cart).filter(([, q]) => q > 0);
+      if (!entries.length) { alert('Selecione ao menos 1 item.'); return; }
+      const suiteNum = (document.getElementById('orderSuiteNum').value || 'Suíte 01').trim();
+      let total = 0;
+      const summary = entries.map(([id, q]) => {
+        const it = menuItems.find(m => m.id === id);
+        total += it.price * q;
+        return `${q}x ${it.name}`;
+      }).join(', ');
+      await fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ suite_number: suiteNum, items_summary: summary, total_brl: `R$ ${total.toFixed(2).replace('.', ',')}` }),
+      });
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <span class="eyebrow">Pedido Recebido</span>
+        <h2 style="margin-bottom:10px;">Copa 24h Notificada</h2>
+        <p style="color:var(--muted); margin-bottom:24px;">O pedido da <strong>${suiteNum}</strong> (${summary}) já apareceu em tempo real no painel da recepção (/admin).</p>
+        <button class="btn btn-primary" style="width:100%;" onclick="closeModal()">Fechar</button>
+      `;
+    }
+
+    async function openCouponModal() {
+      const res = await fetch('/api/coupon', { method: 'POST' });
+      const data = await res.json();
+      const waUrl = `https://wa.me/${data.whatsapp_number || OFFICIAL_WA}?text=${encodeURIComponent(`Olá! Gerei o cupom exclusivo do site oficial (${data.code} - R$ 20 OFF) para ir hoje ao Motel Tarumã!`)}`;
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <span class="eyebrow">Benefício Exclusivo Site Oficial</span>
+        <h2 style="margin-bottom:10px;">Cupom R$ 20 OFF Gerado</h2>
+        <p style="color:var(--muted); margin-bottom:18px;">Apresente este código na recepção ao chegar ou envie agora no WhatsApp (válido para hoje):</p>
+        <div style="padding:18px; text-align:center; background:#0a0a0e; border:1px dashed var(--accent); border-radius:12px; margin-bottom:20px;">
+          <strong style="font-size:1.7rem; letter-spacing:0.14em; color:var(--accent);">${data.code}</strong>
+        </div>
+        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%; margin-bottom:10px;">💬 Enviar Cupom no WhatsApp →</a>
+        <button class="btn btn-ghost" style="width:100%;" onclick="openReserve('master')">Reservar Suíte com Cupom</button>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function openExperienceOrder(pkgName, price) {
+      const waUrl = `https://wa.me/${OFFICIAL_WA}?text=${encodeURIComponent(`Olá! Gostaria de encomendar a experiência "${pkgName}" (+ R$ ${price}) para hoje no Motel Tarumã.`)}`;
+      document.getElementById('drawerContent').innerHTML = `
+        <button class="close-btn" onclick="closeModal()">Fechar ✕</button>
+        <span class="eyebrow">Experiência Sob Encomenda</span>
+        <h2 style="margin-bottom:10px;">${pkgName}</h2>
+        <p style="color:var(--accent); font-size:1.1rem; margin-bottom:16px;">Adicional: R$ ${price},00</p>
+        <p style="color:var(--muted); margin-bottom:22px;">Nossa equipe prepara tudo com antecedência dentro da suíte escolhida para surpreender na chegada.</p>
+        <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%; margin-bottom:10px;">💬 Encomendar via WhatsApp →</a>
+        <button class="btn btn-ghost" style="width:100%;" onclick="openReserve('master')">Reservar Suíte + Decoração</button>
+      `;
+      document.getElementById('modal').classList.add('open');
+    }
+
+    let discreetActive = false;
+    function toggleDiscreetMode() {
+      discreetActive = !discreetActive;
+      document.title = discreetActive ? "Reserva RS-118 · Portal" : "Motel Tarumã — Suítes & Experiências · Viamão, RS";
+      const h1 = document.querySelector("h1");
+      if (h1) h1.textContent = discreetActive ? "Hospitalidade Privativa." : "A arte da privacidade.";
+      const btn = document.getElementById("discreetBtn");
+      if (btn) btn.textContent = discreetActive ? "✓ Modo Discreto Ativo" : "👁️ Modo Discreto";
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
