@@ -351,6 +351,7 @@
       aspect-ratio: 16 / 11;
       padding: 8px;
       border-radius: 22px;
+      cursor: pointer;
       background: linear-gradient(145deg, rgba(201,169,110,0.42), rgba(255,255,255,0.04) 45%, rgba(201,169,110,0.22));
       box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7), 0 0 36px rgba(201, 169, 110, 0.10);
     }
@@ -680,7 +681,7 @@
 
     <!-- Suíte Máster -->
     <div class="suite-row reveal">
-      <div class="suite-media">
+      <div class="suite-media" onclick="openSuite('master')" title="Toque para abrir a galeria de fotos">
         <span class="suite-badge">3 Unidades · Hidro &amp; Céu de Estrelas</span>
         <img src="./images/master-1.jpg" loading="lazy" alt="Suíte Máster Motel Tarumã" />
       </div>
@@ -707,7 +708,7 @@
 
     <!-- Suíte -->
     <div class="suite-row reverse reveal">
-      <div class="suite-media">
+      <div class="suite-media" onclick="openSuite('suite')" title="Toque para abrir a galeria de fotos">
         <span class="suite-badge">4 Unidades · Madeira de Demolição</span>
         <img src="./images/suite-1.jpg" loading="lazy" alt="Suíte Motel Tarumã" />
       </div>
@@ -733,7 +734,7 @@
 
     <!-- Apartamento Luxo -->
     <div class="suite-row reveal">
-      <div class="suite-media">
+      <div class="suite-media" onclick="openSuite('luxo')" title="Toque para abrir a galeria de fotos">
         <span class="suite-badge">17 Unidades · Cama Erótica</span>
         <img src="./images/apto-1.jpg" loading="lazy" alt="Apartamento Luxo Motel Tarumã" />
       </div>
